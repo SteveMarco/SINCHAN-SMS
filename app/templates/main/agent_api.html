@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}CR API{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+<style>
+    .flatpickr-calendar { z-index: 99999 !important; }
+</style>
+
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-code"></i> CR API</h4>
+</div>
+
+<!-- ══ CREDENTIALS ══════════════════════════════════════════════════════ -->
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:20px;">
+    <h6 style="color:var(--muted); font-size:11px; margin-bottom:8px;">API CREDENTIALS</h6>
+
+    <div style="margin-bottom:14px;">
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">YOUR API TOKEN</label>
+        <h4 style="color:var(--txt); font-family:monospace; word-break:break-all; margin:0;">{{ current_user.api_token }}</h4>
+    </div>
+
+    <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">API BASE URL</label>
+        <div style="font-family:monospace; font-size:13px; color:var(--txt); word-break:break-all;">{{ request.url_root.rstrip('/') }}/api/sms/cdr</div>
+    </div>
+</div>
+
+<!-- ══ PLAYGROUND ═══════════════════════════════════════════════════════ -->
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px;">
+    <h6 style="color:var(--muted); font-size:11px; margin-bottom:14px;">API PLAYGROUND</h6>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+        <div>
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">DATE START</label>
+            <input type="text" id="dt1" placeholder="YYYY-MM-DD HH:MM:SS" autocomplete="off"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div>
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">DATE END</label>
+            <input type="text" id="dt2" placeholder="YYYY-MM-DD HH:MM:SS" autocomplete="off"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div>
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">FILTER NUMBER</label>
+            <input type="text" id="fnum" placeholder="Number to search"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div>
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">FILTER CLI</label>
+            <input type="text" id="fcli" placeholder="Sender / CLI"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+        <div>
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">RECORDS TO SHOW</label>
+            <input type="number" id="flength" value="{{ settings.api_default_records or 30 }}" min="1" max="500"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+    </div>
+
+    <button onclick="runPreview()" type="button"
+        style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:10px 24px; font-size:14px; font-weight:600; cursor:pointer;">
+        <i class="fa fa-play"></i> Preview
+    </button>
+
+    <div style="margin-top:18px;">
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">FINAL REQUEST URL</label>
+        <p id="furl" style="font-family:monospace; font-size:12px; color:var(--muted); word-break:break-all;"></p>
+    </div>
+
+    <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">RESPONSE</label>
+        <pre id="fresponse" style="height:400px; overflow:auto; background:#0d0d10; color:#0f0; font-family:monospace; font-size:12px; padding:14px; border-radius:6px; margin:0;">Click "Preview" to test the API...</pre>
+    </div>
+</div>
+
+<script>
+flatpickr("#dt1", {
+    enableTime: true,
+    enableSeconds: true,
+    dateFormat: "Y-m-d H:i:S",
+    time_24hr: true,
+    defaultDate: new Date()
+});
+flatpickr("#dt2", {
+    enableTime: true,
+    enableSeconds: true,
+    dateFormat: "Y-m-d H:i:S",
+    time_24hr: true,
+    defaultDate: new Date()
+});
+
+function runPreview() {
+    const token = "{{ current_user.api_token }}";
+    const dt1 = document.getElementById('dt1').value;
+    const dt2 = document.getElementById('dt2').value;
+    const fnum = document.getElementById('fnum').value;
+    const fcli = document.getElementById('fcli').value;
+    const flength = document.getElementById('flength').value || {{ settings.api_default_records or 30 }};
+
+    const base = "{{ request.url_root.rstrip('/') }}/api/sms/cdr";
+    const params = new URLSearchParams();
+    params.set('api_token', token);
+    params.set('per_page', flength);
+    if (dt1) params.set('date_from', dt1);
+    if (dt2) params.set('date_to', dt2);
+    if (fnum) params.set('fnum', fnum);
+    if (fcli) params.set('fcli', fcli);
+
+    const finalUrl = base + '?' + params.toString();
+    document.getElementById('furl').textContent = finalUrl;
+    document.getElementById('fresponse').textContent = 'Loading...';
+
+    fetch(finalUrl)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('fresponse').textContent = JSON.stringify(data, null, 2);
+        })
+        .catch(err => {
+            document.getElementById('fresponse').textContent = 'Error: ' + err;
+        });
+}
+</script>
+{% endblock %}
