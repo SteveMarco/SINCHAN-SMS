@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINCHAN SMS | Account Login</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0b1120 0%, #162038 50%, #0d1629 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .login-shell {
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(180deg, #b8c9eb 0%, #afc2e8 100%);
+            border-radius: 22px;
+            padding: 20px 24px 32px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+            position: relative;
+        }
+        .top-bar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .lang-badge {
+            width: 34px;
+            height: 34px;
+            background: #ffffff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #334155;
+            font-size: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .panel-pill {
+            background: #ffffff;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            text-transform: uppercase;
+        }
+        .logo-section {
+            text-align: center;
+            margin: 8px 0 18px;
+        }
+        .logo-section img {
+            max-width: 185px;
+            max-height: 105px;
+            object-fit: contain;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+            margin-bottom: 10px;
+        }
+        .brand-name {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #6b21a8 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 2.5px;
+            margin-top: 3px;
+        }
+        .login-heading {
+            font-size: 23px;
+            font-weight: 800;
+            color: #1e293b;
+            text-align: center;
+            margin: 16px 0 22px;
+        }
+        .wrap-input {
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .symbol-input {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 15px;
+        }
+        .toggle-pass {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .input {
+            width: 100%;
+            padding: 15px 44px 15px 46px;
+            background: #e9edf5;
+            border: 1.5px solid transparent;
+            border-radius: 999px;
+            font-size: 15px;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+        .input::placeholder {
+            color: #7c8798;
+        }
+        .input:focus {
+            background: #ffffff;
+            border-color: #4f46e5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .captcha-box {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            padding: 12px 16px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .captcha-question {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .captcha-input {
+            width: 105px;
+            padding: 9px 12px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            color: #1e293b;
+            outline: none;
+        }
+        .captcha-input:focus {
+            border-color: #48bb36;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #52c234 0%, #45b329 100%);
+            border: none;
+            border-radius: 999px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(72, 187, 54, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(72, 187, 54, 0.45);
+        }
+        .social-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .social-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 21px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.15s ease;
+        }
+        .social-btn:hover {
+            transform: translateY(-2px);
+            color: #ffffff;
+        }
+        .social-wa { background: #25d366; }
+        .social-tg { background: #229ed9; }
+        .alert {
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .alert-danger  { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .alert-info    { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <div class="top-bar-row">
+            <div class="lang-badge" title="English"><i class="fa-solid fa-language"></i></div>
+            <div class="panel-pill">SINCHAN SMS PANEL</div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="logo-section">
+            <img src="/logo-image"
+                 alt="SINCHAN SMS"
+                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/logo.png') }}';">
+            <div class="brand-name">SINCHAN</div>
+            <div class="brand-sub"><i class="fa-solid fa-comment-sms"></i> SMS</div>
+        </div>
+
+        <h1 class="login-heading">Account Login</h1>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" autocomplete="off">
+            <div class="wrap-input">
+                <span class="symbol-input"><i class="fa-regular fa-envelope"></i></span>
+                <input class="input" type="text" name="username" placeholder="Username" required autofocus autocomplete="username">
+            </div>
+
+            <div class="wrap-input">
+                <span class="symbol-input"><i class="fa-solid fa-lock"></i></span>
+                <input class="input" id="passwordField" type="password" name="password" placeholder="Password" required autocomplete="current-password">
+                <span class="toggle-pass" onclick="togglePass()"><i id="eyeIcon" class="fa-regular fa-eye"></i></span>
+            </div>
+
+            <div class="captcha-box">
+                <div class="captcha-question">
+                    Solve: {{ captcha_num1 }} + {{ captcha_num2 }} = ?
+                </div>
+                <input type="hidden" name="captcha_num1" id="cn1-{{ captcha_num1 }}{{ captcha_num2 }}" value="{{ captcha_num1 }}" autocomplete="off">
+                <input type="hidden" name="captcha_num2" id="cn2-{{ captcha_num1 }}{{ captcha_num2 }}" value="{{ captcha_num2 }}" autocomplete="off">
+                <input type="number" name="capt" class="captcha-input" placeholder="Answer" required autocomplete="off">
+            </div>
+
+            <button type="submit" class="login-btn">LOGIN</button>
+        </form>
+
+        <div class="social-row">
+            <a href="#" class="social-btn social-wa" title="WhatsApp Support"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="#" class="social-btn social-tg" title="Telegram Support"><i class="fa-brands fa-telegram"></i></a>
+        </div>
+    </div>
+
+    <script>
+        function togglePass() {
+            var field = document.getElementById('passwordField');
+            var icon = document.getElementById('eyeIcon');
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || (window.performance && performance.getEntriesByType('navigation')[0] && performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
