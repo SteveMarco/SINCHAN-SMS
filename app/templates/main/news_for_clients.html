@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}News for Clients{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-newspaper-o"></i> News for Clients</h4>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:12px;">
+    {% if news_list.items %}
+    {% for n in news_list.items %}
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 18px;">
+        <div style="font-weight:700; font-size:14px; color:var(--txt); margin-bottom:6px;">{{ n.headline }}</div>
+        <div style="color:var(--muted); font-size:12px; margin-bottom:10px;">{{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '' }}</div>
+        <div style="color:var(--txt); font-size:13px; white-space:pre-wrap;">{{ n.content }}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:40px; text-align:center; color:var(--muted);">
+        <i class="fa fa-newspaper-o" style="font-size:32px; display:block; margin-bottom:10px;"></i>
+        কোনো News নেই।
+    </div>
+    {% endif %}
+</div>
+
+{% if news_list.pages > 1 %}
+<div style="padding:14px 0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+    <span style="font-size:13px; color:var(--muted);">Page {{ news_list.page }} of {{ news_list.pages }}</span>
+    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+        {% if news_list.has_prev %}
+        <a href="{{ url_for('main.news_for_clients', page=news_list.prev_num) }}"
+           style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">‹ Prev</a>
+        {% endif %}
+        {% if news_list.has_next %}
+        <a href="{{ url_for('main.news_for_clients', page=news_list.next_num) }}"
+           style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">Next ›</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

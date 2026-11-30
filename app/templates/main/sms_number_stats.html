@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}SMS Number Stats{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-bar-chart"></i> SMS Number Stats</h4>
+    <form method="GET" style="display:flex; gap:8px;">
+        <select name="days" onchange="this.form.submit()"
+            style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+            {% for n in [7, 15, 30, 90] %}
+            <option value="{{ n }}" {% if days == n %}selected{% endif %}>শেষ {{ n }} দিন</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+<p style="color:var(--muted); font-size:12px; margin-bottom:16px;">সর্বোচ্চ সক্রিয় ২০০টি নাম্বার দেখাচ্ছে।</p>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Number</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">SMS Count</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Total Payout</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if rows %}
+                {% for n, sms_count, total_payout in rows %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:12px 16px; font-family:monospace; color:var(--accent);">{{ n.number }}</td>
+                    <td style="padding:12px 16px; font-weight:600;">{{ sms_count }}</td>
+                    <td style="padding:12px 16px; color:#2e7d32;">${{ '%.4f'|format(total_payout or 0) }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr><td colspan="3" style="padding:40px; text-align:center; color:var(--muted);">এই সময়সীমায় কোনো ডেটা নেই।</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

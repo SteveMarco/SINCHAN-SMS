@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SINCHAN SMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:12px; background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:14px 18px; margin-bottom:18px; box-shadow:0 2px 10px rgba(15,23,42,.04);
+}
+.dash-header h4 { margin:0; font-size:18px; font-weight:800; color:#1e293b; }
+.dash-header small { color:var(--muted); font-size:12px; }
+.utc-clock {
+    display:inline-flex; align-items:center; gap:6px;
+    background:#0f172a; color:#38bdf8; padding:8px 14px; border-radius:10px;
+    font-family:monospace; font-size:15px; font-weight:800; letter-spacing:1px;
+}
+.utc-clock span.tag {
+    background:#4f46e5; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px;
+}
+
+/* Quick Action Grid */
+.qa-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr));
+    gap:12px; margin-bottom:18px;
+}
+.qa-card {
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:16px 12px; text-align:center; text-decoration:none !important;
+    color:#1e293b; transition:all .2s; box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.qa-card:hover {
+    transform:translateY(-2px); border-color:#4f46e5;
+    box-shadow:0 8px 20px rgba(79,70,229,.12);
+}
+.qa-icon {
+    width:42px; height:42px; border-radius:12px; margin:0 auto 10px;
+    display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;
+}
+.qa-title { font-size:13px; font-weight:700; display:block; }
+
+/* KPI Cards */
+.kpi-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:14px; margin-bottom:18px;
+}
+.kpi-card {
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow:0 2px 10px rgba(15,23,42,.04);
+}
+.kpi-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+.kpi-val { font-size:24px; font-weight:800; color:#0f172a; margin-top:4px; }
+.kpi-badge {
+    width:44px; height:44px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+
+/* Chart + Summary Row */
+.chart-row { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:18px; }
+@media(max-width:900px) { .chart-row { grid-template-columns:1fr; } }
+.panel-box {
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:18px; box-shadow:0 2px 10px rgba(15,23,42,.04);
+}
+.chart-wrap { height:310px; position:relative; }
+.mini-stat {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px; border-radius:12px; background:#f8fafc;
+    border:1px solid var(--border); margin-bottom:12px;
+}
+.mini-stat:last-child { margin-bottom:0; }
+
+/* Tables */
+.tables-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:900px) { .tables-row { grid-template-columns:1fr; } }
+.clean-table { width:100%; border-collapse:collapse; font-size:13px; }
+.clean-table th {
+    text-align:left; padding:10px 12px; background:#f8fafc;
+    border-bottom:1px solid var(--border); color:var(--muted); font-size:11.5px; text-transform:uppercase;
+}
+.clean-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; }
+.pill-active { background:#dcfce7; color:#166534; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+.pill-inactive { background:#fee2e2; color:#991b1b; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+    <div>
+        <h4>SINCHAN SMS Overview</h4>
+        <small>Welcome back, <strong>{{ current_user.username }}</strong></small>
+    </div>
+    <div class="utc-clock">
+        <span class="tag">UTC</span>
+        <span id="utcClock">--:--:--</span>
+    </div>
+</div>
+
+<!-- Top Quick-Action Grid -->
+<div class="qa-grid">
+    <a href="{{ url_for('main.dashboard') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#4f46e5,#6366f1);"><i class="fa fa-th-large"></i></div>
+        <span class="qa-title">Dashboard</span>
+    </a>
+    {% if not current_user.is_client() %}
+    <a href="{{ url_for('admin.agent_add_numbers') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e);"><i class="fa fa-flag"></i></div>
+        <span class="qa-title">SMS Ranges</span>
+    </a>
+    <a href="{{ url_for('admin.agent_clients') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);"><i class="fa fa-users"></i></div>
+        <span class="qa-title">My Clients</span>
+    </a>
+    <a href="{{ url_for('main.sms_cdr_reports') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa fa-bar-chart"></i></div>
+        <span class="qa-title">Detailed Reports</span>
+    </a>
+    <a href="{{ url_for('admin.agent_my_numbers') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fa fa-phone"></i></div>
+        <span class="qa-title">My Numbers</span>
+    </a>
+    <a href="{{ url_for('billing.credit_notes') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><i class="fa fa-file-text"></i></div>
+        <span class="qa-title">Credit Notes</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('main.sms_ranges') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e);"><i class="fa fa-flag"></i></div>
+        <span class="qa-title">SMS Ranges</span>
+    </a>
+    <a href="{{ url_for('admin.client_otp_stats') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa fa-bar-chart"></i></div>
+        <span class="qa-title">Statistics</span>
+    </a>
+    <a href="{{ url_for('main.client_my_numbers') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fa fa-phone"></i></div>
+        <span class="qa-title">My Numbers</span>
+    </a>
+    <a href="{{ url_for('main.sms_test_panel') }}" class="qa-card">
+        <div class="qa-icon" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);"><i class="fa fa-rss"></i></div>
+        <span class="qa-title">Test Panel</span>
+    </a>
+    {% endif %}
+</div>
+
+<!-- KPI Summary Bars -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">SMS Today</div>
+            <div class="kpi-val">{{ today_sms|default(0) }}</div>
+        </div>
+        <div class="kpi-badge" style="background:#eef2ff;color:#4f46e5;"><i class="fa fa-envelope"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">SMS This Week</div>
+            <div class="kpi-val">{{ week_sms|default(0) }}</div>
+        </div>
+        <div class="kpi-badge" style="background:#fdf2f8;color:#db2777;"><i class="fa fa-calendar-check-o"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">SMS This Month</div>
+            <div class="kpi-val">{{ month_total|default(0) }}</div>
+        </div>
+        <div class="kpi-badge" style="background:#ecfdf5;color:#059669;"><i class="fa fa-line-chart"></i></div>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Active Numbers</div>
+            <div class="kpi-val">{{ numbers_count|default(0) }}</div>
+        </div>
+        <div class="kpi-badge" style="background:#fffbeb;color:#d97706;"><i class="fa fa-sim-card"></i></div>
+    </div>
+</div>
+
+<!-- Chart + Quick Counters -->
+<div class="chart-row">
+    <div class="panel-box">
+        <h5 style="font-size:14px;font-weight:800;margin-bottom:12px;">7-Day SMS Traffic Volume</h5>
+        <div class="chart-wrap">
+            <canvas id="smsChart"></canvas>
+        </div>
+    </div>
+    <div class="panel-box">
+        <h5 style="font-size:14px;font-weight:800;margin-bottom:14px;">Today's Highlights</h5>
+        <div class="mini-stat">
+            <div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">New Accounts</div>
+                <div style="font-size:20px;font-weight:800;color:#4f46e5;">{{ new_accounts_today|default(0) }}</div>
+            </div>
+            <i class="fa fa-user-plus" style="font-size:22px;color:#94a3b8;"></i>
+        </div>
+        <div class="mini-stat">
+            <div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">New Numbers Added</div>
+                <div style="font-size:20px;font-weight:800;color:#ec4899;">{{ new_numbers_today|default(0) }}</div>
+            </div>
+            <i class="fa fa-plus-square" style="font-size:22px;color:#94a3b8;"></i>
+        </div>
+        <div class="mini-stat">
+            <div>
+                <div style="font-size:12px;color:var(--muted);font-weight:700;">Active Ranges</div>
+                <div style="font-size:20px;font-weight:800;color:#10b981;">{{ ranges_count|default(0) }}</div>
+            </div>
+            <i class="fa fa-globe" style="font-size:22px;color:#94a3b8;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- News & Recent Clients -->
+<div class="tables-row">
+    <div class="panel-box">
+        <h5 style="font-size:14px;font-weight:800;margin-bottom:12px;"><i class="fa fa-bullhorn" style="color:#4f46e5;"></i> News &amp; Announcements</h5>
+        <div style="overflow-x:auto;">
+            <table class="clean-table">
+                <thead>
+                    <tr><th>Date</th><th>Headline</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                    {% if news %}
+                    {% for item in news %}
+                    <tr>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') if item.created_at else '' }}</td>
+                        <td><strong>{{ item.headline }}</strong></td>
+                        <td>{{ item.content or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">No announcements yet</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if not current_user.is_client() %}
+    <div class="panel-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h5 style="font-size:14px;font-weight:800;margin:0;"><i class="fa fa-users" style="color:#ec4899;"></i> Recent Clients</h5>
+            <a href="{{ url_for('main.create_client') }}" class="btn btn-primary btn-xs"><i class="fa fa-plus"></i> Add</a>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="clean-table">
+                <thead>
+                    <tr><th>Username</th><th>Email</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% if recent_clients %}
+                    {% for client in recent_clients %}
+                    <tr>
+                        <td><strong>{{ client.username }}</strong></td>
+                        <td>{{ client.email }}</td>
+                        <td>
+                            {% if client.is_active %}<span class="pill-active">Active</span>
+                            {% else %}<span class="pill-inactive">Inactive</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">No clients yet</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+function updateUtcClock() {
+    var now = new Date();
+    var hh = String(now.getUTCHours()).padStart(2, '0');
+    var mm = String(now.getUTCMinutes()).padStart(2, '0');
+    var ss = String(now.getUTCSeconds()).padStart(2, '0');
+    var el = document.getElementById('utcClock');
+    if (el) el.textContent = hh + ':' + mm + ':' + ss;
+}
+setInterval(updateUtcClock, 1000);
+updateUtcClock();
+
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('smsChart').getContext('2d');
+    var chartData = {{ chart_data|tojson|safe }};
+    var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var labels = chartData.map(function(item) {
+        var d = new Date(item.date + 'T00:00:00');
+        return isNaN(d.getTime()) ? item.date : (monthNames[d.getMonth()] + ' ' + d.getDate());
+    });
+    var data = chartData.map(function(item) { return item.count; });
+
+    var grad = ctx.createLinearGradient(0, 0, 0, 300);
+    grad.addColorStop(0, 'rgba(79, 70, 229, 0.28)');
+    grad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'SMS Volume',
+                data: data,
+                borderColor: '#4f46e5',
+                backgroundColor: grad,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: '#ec4899'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

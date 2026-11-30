@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Failed SMS Stats{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-exclamation-triangle"></i> Failed SMS Stats</h4>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Date</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Number</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">CLI</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records.items %}
+                {% for r in records.items %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:12px 16px; color:var(--muted); font-size:12px;">{{ r.created_at.strftime('%Y-%m-%d %H:%M:%S') if r.created_at else '—' }}</td>
+                    <td style="padding:12px 16px; font-family:monospace;">{{ r.destination or '—' }}</td>
+                    <td style="padding:12px 16px;">{{ r.cli or '—' }}</td>
+                    <td style="padding:12px 16px; color:#c0392b;">{{ r.status }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr><td colspan="4" style="padding:40px; text-align:center; color:var(--muted);">
+                    <i class="fa fa-check-circle" style="font-size:32px; display:block; margin-bottom:10px; color:#2e7d32;"></i>
+                    কোনো Failed SMS নেই।
+                </td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

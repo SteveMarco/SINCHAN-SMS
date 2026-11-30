@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}SMS Test Panel{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-rss"></i> SMS Test Panel</h4>
+    <span style="background:var(--card); border:1px solid var(--border); border-radius:6px; padding:6px 14px; font-size:13px;">
+        Total SMS: <strong style="color:var(--accent);">{{ total_sms }}</strong>
+    </span>
+</div>
+
+<p style="color:var(--muted); font-size:13px; margin-bottom:16px;">
+    Live feed of today's incoming SMS/OTP across all ranges.
+</p>
+
+<div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+    <!-- Left: SMS Test Numbers (range / prefix / test number / payout / limits) -->
+    <div style="flex:1 1 380px; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--border);">
+            <h5 style="margin:0; font-size:14px; color:var(--txt); font-weight:700;">SMS Test Numbers</h5>
+        </div>
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Range</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Prefix</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Test Number</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Payout</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Limits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if test_ranges %}
+                    {% for r in test_ranges %}
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:10px 14px; color:var(--accent);">{{ r.name if r.name else r.country }}</td>
+                        <td style="padding:10px 14px; font-family:monospace; color:var(--txt);">+{{ r.prefix }}</td>
+                        <td style="padding:10px 14px; font-family:monospace; color:var(--txt);">{{ r.test_number or '—' }}</td>
+                        <td style="padding:10px 14px; color:var(--success, #2e7d32);">${{ '%.4f'|format(r.payout or 0) }}</td>
+                        <td style="padding:10px 14px; color:var(--muted);">{{ r.daily_limit or 0 }}/day</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="padding:24px; text-align:center; color:var(--muted);">কোনো Range assign করা নেই।</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: Recent SMS Test (live feed) -->
+    <div style="flex:1 1 480px; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <h5 style="margin:0; font-size:14px; color:var(--txt); font-weight:700;">Recent SMS Test</h5>
+            <span style="font-size:12px; color:var(--muted);">Total SMS: <strong style="color:var(--accent);">{{ total_sms }}</strong></span>
+        </div>
+
+        <!-- Filter -->
+        <div style="padding:12px 16px; border-bottom:1px solid var(--border);">
+            <form method="GET" id="filterForm" style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+                <select name="frange" onchange="document.getElementById('filterForm').submit()"
+                    style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+                    <option value="">All Ranges</option>
+                    {% for r in ranges %}
+                    <option value="{{ r.id }}" {% if request.args.get('frange') == r.id|string %}selected{% endif %}>{{ r.name if r.name else '+' + r.prefix + ' — ' + r.country }}{% if r.operator %} ({{ r.operator }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+                <select name="per_page" onchange="document.getElementById('filterForm').submit()"
+                    style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+                    {% for n in [25, 50, 100] %}
+                    <option value="{{ n }}" {% if request.args.get('per_page', '25') == n|string %}selected{% endif %}>{{ n }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:7px 16px; font-size:13px; font-weight:700; cursor:pointer;">
+                    <i class="fa fa-filter"></i> Filter
+                </button>
+            </form>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Date</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Range</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">Number</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">CLI</th>
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted); font-weight:600;">SMS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if cdr_records.items %}
+                    {% for cdr in cdr_records.items %}
+                    <tr style="border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
+                        <td style="padding:10px 14px; color:var(--muted); font-size:12px; white-space:nowrap;">{{ cdr.created_at.strftime('%Y-%m-%d %H:%M:%S') if cdr.created_at else '—' }}</td>
+                        <td style="padding:10px 14px; color:var(--accent);">
+                            {% if cdr.range_info %}{{ cdr.range_info.name if cdr.range_info.name else '+' + cdr.range_info.prefix + ' — ' + cdr.range_info.country }}{% if cdr.range_info.operator %} ({{ cdr.range_info.operator }}){% endif %}{% else %}N/A{% endif %}
+                        </td>
+                        <td style="padding:10px 14px; font-family:monospace; color:var(--txt);">{{ cdr.sms_number.number if cdr.sms_number else (cdr.destination or '—') }}</td>
+                        <td style="padding:10px 14px; color:var(--warn);">{{ cdr.cli or '—' }}</td>
+                        <td style="padding:10px 14px; color:var(--txt); max-width:280px; word-wrap:break-word; white-space:normal;">{{ cdr.message if cdr.message else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="padding:40px; text-align:center; color:var(--muted);">
+                            <i class="fa fa-inbox" style="font-size:32px; display:block; margin-bottom:10px;"></i>
+                            No SMS received yet.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+                {% if cdr_records.items %}
+                <tfoot>
+                    <tr style="border-top:1px solid var(--border);">
+                        <th style="padding:10px 14px; text-align:left; color:var(--muted);">Total SMS<br><span style="color:var(--accent); font-size:14px;">{{ total_sms }}</span></th>
+                        <th colspan="4"></th>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+
+        {% if cdr_records.pages > 1 %}
+        <div style="padding:14px 16px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:13px; color:var(--muted);">Page {{ cdr_records.page }} of {{ cdr_records.pages }} — {{ cdr_records.total }} total</span>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                {% if cdr_records.has_prev %}
+                <a href="{{ url_for('main.sms_test_panel', page=cdr_records.prev_num, frange=request.args.get('frange',''), per_page=request.args.get('per_page','25')) }}"
+                   style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">‹ Prev</a>
+                {% endif %}
+                {% for p in range([1, cdr_records.page-2]|max, [cdr_records.pages+1, cdr_records.page+3]|min) %}
+                <a href="{{ url_for('main.sms_test_panel', page=p, frange=request.args.get('frange',''), per_page=request.args.get('per_page','25')) }}"
+                   style="background:{% if p == cdr_records.page %}var(--accent){% else %}var(--hover){% endif %}; color:{% if p == cdr_records.page %}#000{% else %}var(--txt){% endif %}; border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">{{ p }}</a>
+                {% endfor %}
+                {% if cdr_records.has_next %}
+                <a href="{{ url_for('main.sms_test_panel', page=cdr_records.next_num, frange=request.args.get('frange',''), per_page=request.args.get('per_page','25')) }}"
+                   style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">Next ›</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

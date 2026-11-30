@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}SMS RateCard{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-money"></i> SMS RateCard</h4>
+</div>
+<p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Your payout rate per range.</p>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Range</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Prefix</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Country</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Payout</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Daily Limit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if ranges %}
+                {% for r in ranges %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:12px 16px; color:var(--accent);">{{ r.name if r.name else r.country }}</td>
+                    <td style="padding:12px 16px; font-family:monospace;">+{{ r.prefix }}</td>
+                    <td style="padding:12px 16px;">{{ r.country }}{% if r.operator %} ({{ r.operator }}){% endif %}</td>
+                    <td style="padding:12px 16px; color:#2e7d32; font-weight:600;">${{ '%.4f'|format(r.payout or 0) }}</td>
+                    <td style="padding:12px 16px; color:var(--muted);">{{ r.daily_limit or 0 }}/day</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr><td colspan="5" style="padding:40px; text-align:center; color:var(--muted);">কোনো Range assign করা নেই।</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
