@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SINCHAN SMS PANEL{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    {% block extra_css %}{% endblock %}
+    <style>
+    :root {
+        --bg:        #f1f5fb;
+        --card:      #ffffff;
+        --hover:     #eef2ff;
+        --border:    #e2e8f0;
+        --txt:       #1e293b;
+        --muted:     #64748b;
+        --accent:    #4f46e5;
+        --accent2:   #ec4899;
+        --danger:    #ef4444;
+        --success:   #22c55e;
+        --warn:      #f59e0b;
+        --sb-w:      250px;
+        --nav-h:     60px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{font-size:14px;scroll-behavior:smooth;}
+    body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+         background:var(--bg);color:var(--txt);min-height:100vh;}
+    a{color:var(--accent);}
+    a:hover{color:var(--accent);opacity:.85;}
+    .alert-success{background:#dcfce7;border:1px solid #86efac;color:#166534;}
+    .alert-danger{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;}
+    .alert-warning{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;}
+    .alert-info{background:#e0f2fe;border:1px solid #7dd3fc;color:#075985;}
+
+    /* Topbar (Lamix modern gradient) */
+    .topbar {
+        position:sticky;top:0;z-index:1050;
+        height:var(--nav-h);
+        background:linear-gradient(90deg, #1e1b4b 0%, #312e81 55%, #1d4ed8 100%);
+        border-bottom:1px solid rgba(255,255,255,.12);
+        display:flex;align-items:center;padding:0 20px 0 16px;
+        box-shadow:0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+    .topbar-brand {
+        font-size:18px;font-weight:800;letter-spacing:.6px;
+        color:#ffffff;text-decoration:none;white-space:nowrap;
+        display:flex;align-items:center;gap:10px;
+    }
+    .topbar-brand:hover{color:#ffffff;text-decoration:none;opacity:1;}
+    .brand-pill {
+        background:linear-gradient(90deg, #ec4899 0%, #3b82f6 100%);
+        padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;
+    }
+    .topbar-spacer{flex:1;}
+    .hamburger {
+        background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);cursor:pointer;
+        color:#ffffff;font-size:16px;
+        width:38px;height:34px;border-radius:8px;margin-right:10px;
+        display:flex;align-items:center;justify-content:center;
+        transition:background .2s;flex-shrink:0;
+    }
+    .hamburger:hover{background:rgba(255,255,255,.24);}
+    .u-name{color:#ffffff;font-weight:600;font-size:13px;vertical-align:middle;}
+    .u-badge{
+        display:inline-block;width:8px;height:8px;border-radius:50%;
+        background:#22c55e;margin:0 6px;box-shadow:0 0 6px #22c55e;
+    }
+    .topbar-avatar-wrap{
+        white-space:nowrap;cursor:pointer;
+        position:relative;flex-shrink:0;
+        background:rgba(255,255,255,.12);
+        padding:6px 12px;border-radius:999px;
+    }
+    .topbar-avatar-wrap .fa-caret-down{color:#ffffff;font-size:13px;margin-left:4px;}
+    .user-dropdown{
+        display:none;position:absolute;top:44px;right:0;
+        background:#ffffff;border:1px solid var(--border);border-radius:12px;
+        box-shadow:0 10px 28px rgba(15,23,42,.18);min-width:185px;overflow:hidden;z-index:1100;
+    }
+    .user-dropdown.open{display:block;}
+    .user-dropdown a{
+        display:flex;align-items:center;gap:10px;padding:11px 16px;
+        color:var(--txt);font-size:13px;font-weight:500;text-decoration:none;
+    }
+    .user-dropdown a:hover{background:var(--hover);color:var(--accent);}
+
+    /* Sidebar */
+    .sidebar {
+        position:fixed;top:0;left:0;
+        width:var(--sb-w);height:100vh;
+        background:linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+        overflow-y:auto;z-index:1060;
+        transform:translateX(-100%);
+        transition:transform .28s cubic-bezier(.4,0,.2,1);
+        box-shadow:6px 0 24px rgba(15,23,42,.25);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .sb-user{
+        padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1);
+        display:flex;align-items:center;gap:12px;
+    }
+    .sb-user-avatar {
+        width:38px;height:38px;border-radius:10px;
+        background:linear-gradient(135deg, #ec4899, #4f46e5);
+        color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;
+    }
+    .sb-user-name{font-weight:700;font-size:14px;color:#ffffff;}
+    .sb-user-role{font-size:11px;color:#94a3b8;margin-top:1px;}
+    .sb-nav{list-style:none !important;padding:10px 0;}
+    .sb-link {
+        display:flex;align-items:center;gap:11px;
+        padding:11px 20px;color:#cbd5e1;text-decoration:none;
+        border-left:3px solid transparent;font-weight:600;
+        transition:all .2s;font-size:13.5px;cursor:pointer;
+    }
+    .sb-link:hover,.sb-link.active {
+        background:rgba(79, 70, 229, 0.25);color:#ffffff;
+        border-left-color:#ec4899;text-decoration:none;
+    }
+    .sb-link i{width:18px;text-align:center;flex-shrink:0;font-size:15px;color:#38bdf8;}
+    .sb-link:hover i,.sb-link.active i{color:#f472b6;}
+    .sb-link .sb-arrow{margin-left:auto;font-size:11px;transition:transform .25s;}
+    .sb-link.open .sb-arrow{transform:rotate(90deg);}
+    .sb-sub {
+        list-style:none !important;overflow:hidden;
+        max-height:0;transition:max-height .3s ease;
+        background:rgba(0,0,0,.22);
+    }
+    .sb-sub.expanded{max-height:900px;}
+    .sb-sub .sb-link{padding-left:48px;font-size:13px;color:#94a3b8;font-weight:500;}
+    .sb-sub .sb-link:hover,.sb-sub .sb-link.active{color:#ffffff;}
+    .sb-label {
+        font-size:10.5px;font-weight:800;letter-spacing:1.1px;
+        color:#64748b;padding:10px 20px 6px;text-transform:uppercase;
+    }
+    .sb-divider{height:1px;margin:6px 0;background:rgba(255,255,255,.08);}
+    .page-wrap {
+        margin-left:0;
+        padding:20px 18px 28px;
+        min-height:calc(100vh - var(--nav-h));
+    }
+    .sb-overlay {
+        display:none;position:fixed;inset:0;z-index:1055;
+        background:rgba(15,23,42,.55);backdrop-filter:blur(2px);
+    }
+    .sb-overlay.open{display:block;}
+    .flash-bar{margin-bottom:18px;}
+    .flash-bar .alert {
+        display:flex;align-items:center;gap:10px;
+        border-radius:10px;padding:12px 18px;font-size:13.5px;font-weight:600;
+    }
+    .close-btn {
+        margin-left:auto;background:none;border:none;
+        font-size:18px;cursor:pointer;color:inherit;opacity:.7;
+    }
+
+    /* Unified Cards & Forms */
+    .breadcrumb{background:var(--card);border:1px solid var(--border);border-radius:12px;
+        padding:14px 18px;margin:0 0 16px;box-shadow:0 2px 8px rgba(15,23,42,.04);}
+    .breadcrumb h4{margin:0;color:var(--txt);font-size:17px;font-weight:700;}
+    .widget-block{background:var(--card);border:1px solid var(--border);border-radius:12px;
+        margin-bottom:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.04);}
+    .widget-head{padding:14px 18px;border-bottom:1px solid var(--border);background:#f8fafc;}
+    .widget-head h5{margin:0;font-size:13.5px;color:var(--txt);font-weight:700;}
+    .widget-content{padding:18px;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;}
+    .form-group{margin-bottom:16px;}
+    .control-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;display:block;}
+    .form-control,select.form-control,textarea.form-control{
+        width:100%;background:#f8fafc;border:1px solid var(--border);color:var(--txt)!important;
+        border-radius:8px;padding:9px 12px;font-size:13px;height:auto;
+    }
+    .form-control:focus{outline:none;border-color:var(--accent);background:#fff;
+        box-shadow:0 0 0 3px rgba(79,70,229,.12);}
+    .btn{border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;border:1px solid transparent;cursor:pointer;}
+    .btn-sm{padding:5px 12px;font-size:12px;}
+    .btn-xs{padding:3px 9px;font-size:11px;}
+    .btn-primary{background:var(--accent);color:#fff!important;}
+    .btn-default{background:#f1f5f9;color:var(--txt)!important;border-color:var(--border);}
+    .btn-danger{background:var(--danger);color:#fff!important;}
+    .btn-success{background:var(--success);color:#fff!important;}
+    .btn-warning{background:var(--warn);color:#fff!important;}
+    .btn-info{background:#0284c7;color:#fff!important;}
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <a class="topbar-brand" href="{{ url_for('main.dashboard') }}">
+        <img src="{{ url_for('panel_settings.logo_image') }}" alt="SINCHAN SMS"
+             style="height:36px; max-width:140px; object-fit:contain; border-radius:6px;"
+             onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/logo.png') }}';">
+        <span>SINCHAN <span class="brand-pill">SMS</span></span>
+    </a>
+    <div class="topbar-spacer"></div>
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="menu">
+        <i class="fa fa-bars"></i>
+    </button>
+    <div class="topbar-avatar-wrap" onclick="toggleUserMenu(event)">
+        <span class="u-name">{{ current_user.username }}</span><span class="u-badge"></span><i class="fa fa-caret-down"></i>
+        <div class="user-dropdown" id="userDropdown">
+            <a href="{{ url_for('main.profile') }}"><i class="fa fa-id-card"></i> Profile</a>
+            <a href="{{ url_for('main.notifications') }}"><i class="fa fa-bell"></i> Notifications</a>
+            <a href="{{ url_for('main.my_activity') }}"><i class="fa fa-history"></i> My Activity</a>
+            {% if not current_user.is_client() %}
+            <a href="{{ url_for('main.agent_api') }}"><i class="fa fa-code"></i> CR API</a>
+            {% endif %}
+            <span style="display:block;padding:8px 16px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);">{{ current_user.role.display_name if current_user.role else 'User' }}</span>
+            <a href="{{ url_for('auth.logout') }}" style="border-top:1px solid var(--border);color:#ef4444;"><i class="fa fa-sign-out"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+    <div class="sb-user">
+        <div class="sb-user-avatar">{{ current_user.username[0]|upper }}</div>
+        <div>
+            <div class="sb-user-name">{{ current_user.username }}</div>
+            <div class="sb-user-role">{{ current_user.role.display_name if current_user.role else 'User' }}</div>
+        </div>
+    </div>
+
+    <ul class="sb-nav">
+        <li>
+            <a href="{{ url_for('main.dashboard') }}"
+               class="sb-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                <i class="fa fa-th-large"></i> Dashboard
+            </a>
+        </li>
+
+        {% if current_user.is_agent() or current_user.is_admin() %}
+        <li>
+            <span class="sb-link {% if request.endpoint in ['admin.agent_add_numbers','admin.agent_my_numbers','main.sms_rate_card'] %}open{% endif %}"
+                  onclick="toggleAccordion(this,'sub-sms-module')">
+                <i class="fa fa-envelope"></i> SMS Module <i class="fa fa-chevron-right sb-arrow"></i>
+            </span>
+            <ul class="sb-sub {% if request.endpoint in ['admin.agent_add_numbers','admin.agent_my_numbers','main.sms_rate_card'] %}expanded{% endif %}" id="sub-sms-module">
+                <li><a href="{{ url_for('admin.agent_add_numbers') }}" class="sb-link {% if request.endpoint == 'admin.agent_add_numbers' %}active{% endif %}">SMS Ranges</a></li>
+                <li><a href="{{ url_for('admin.agent_my_numbers') }}" class="sb-link {% if request.endpoint == 'admin.agent_my_numbers' %}active{% endif %}">My SMS Numbers</a></li>
+                <li><a href="{{ url_for('main.sms_rate_card') }}" class="sb-link {% if request.endpoint == 'main.sms_rate_card' %}active{% endif %}">SMS RateCard</a></li>
+            </ul>
+        </li>
+
+        <li><a href="{{ url_for('main.news_for_clients') }}" class="sb-link {% if request.endpoint == 'main.news_for_clients' %}active{% endif %}"><i class="fa fa-newspaper-o"></i> News for Clients</a></li>
+        <li><a href="{{ url_for('admin.agent_clients') }}" class="sb-link {% if request.endpoint == 'admin.agent_clients' %}active{% endif %}"><i class="fa fa-user"></i> My Clients</a></li>
+
+        <li>
+            <span class="sb-link {% if request.endpoint in ['main.sms_cdr_reports','main.summary_sms_reports','admin.client_otp_stats','main.sms_range_stats','main.sms_number_stats','main.failed_sms_stats'] %}open{% endif %}"
+                  onclick="toggleAccordion(this,'sub-sms-stats')">
+                <i class="fa fa-bar-chart"></i> SMS CDR &amp; Statistics <i class="fa fa-chevron-right sb-arrow"></i>
+            </span>
+            <ul class="sb-sub {% if request.endpoint in ['main.sms_cdr_reports','main.summary_sms_reports','admin.client_otp_stats','main.sms_range_stats','main.sms_number_stats','main.failed_sms_stats'] %}expanded{% endif %}" id="sub-sms-stats">
+                <li><a href="{{ url_for('main.sms_cdr_reports') }}" class="sb-link {% if request.endpoint == 'main.sms_cdr_reports' %}active{% endif %}">Detailed SMS Reports</a></li>
+                <li><a href="{{ url_for('main.summary_sms_reports') }}" class="sb-link {% if request.endpoint == 'main.summary_sms_reports' %}active{% endif %}">Summary SMS Reports</a></li>
+                <li><a href="{{ url_for('admin.client_otp_stats') }}" class="sb-link {% if request.endpoint == 'admin.client_otp_stats' %}active{% endif %}">Client SMS Stats</a></li>
+                <li><a href="{{ url_for('main.sms_range_stats') }}" class="sb-link {% if request.endpoint == 'main.sms_range_stats' %}active{% endif %}">SMS Range Stats</a></li>
+                <li><a href="{{ url_for('main.sms_number_stats') }}" class="sb-link {% if request.endpoint == 'main.sms_number_stats' %}active{% endif %}">SMS Number Stats</a></li>
+                <li><a href="{{ url_for('main.failed_sms_stats') }}" class="sb-link {% if request.endpoint == 'main.failed_sms_stats' %}active{% endif %}">Failed SMS Stats</a></li>
+            </ul>
+        </li>
+
+        <li><a href="{{ url_for('billing.credit_notes') }}" class="sb-link {% if request.endpoint == 'billing.credit_notes' %}active{% endif %}"><i class="fa fa-file-text"></i> My Credit Notes</a></li>
+        <li><a href="{{ url_for('billing.payment_requests') }}" class="sb-link {% if request.endpoint == 'billing.payment_requests' %}active{% endif %}"><i class="fa fa-money"></i> Payment Requests</a></li>
+        <li><a href="{{ url_for('billing.bank_accounts') }}" class="sb-link {% if request.endpoint == 'billing.bank_accounts' %}active{% endif %}"><i class="fa fa-university"></i> Bank Accounts</a></li>
+        <li><a href="{{ url_for('billing.statements') }}" class="sb-link {% if request.endpoint == 'billing.statements' %}active{% endif %}"><i class="fa fa-book"></i> Statements</a></li>
+        <li><a href="{{ url_for('main.sms_test_panel') }}" class="sb-link {% if request.endpoint == 'main.sms_test_panel' %}active{% endif %}"><i class="fa fa-rss"></i> SMS Test Panel</a></li>
+        {% endif %}
+
+        {% if current_user.is_client() %}
+        <div class="sb-divider"></div>
+        <div class="sb-label">My Account</div>
+        <li><a href="{{ url_for('main.client_my_numbers') }}" class="sb-link {% if request.endpoint == 'main.client_my_numbers' %}active{% endif %}"><i class="fa fa-list-ol"></i> My Numbers</a></li>
+        <li><a href="{{ url_for('main.sms_cdr_reports') }}" class="sb-link {% if request.endpoint == 'main.sms_cdr_reports' %}active{% endif %}"><i class="fa fa-file-text-o"></i> CDR Reports</a></li>
+        <li><a href="{{ url_for('main.sms_test_panel') }}" class="sb-link {% if request.endpoint == 'main.sms_test_panel' %}active{% endif %}"><i class="fa fa-rss"></i> SMS Test Panel</a></li>
+        {% endif %}
+
+        {% if current_user.has_any_admin_access() %}
+        <div class="sb-divider"></div>
+        <div class="sb-label" style="color:#f472b6;">Admin Panel</div>
+        <li>
+            <span class="sb-link {% if request.endpoint and request.endpoint.startswith('admin.') %}open{% endif %}"
+                  onclick="toggleAccordion(this,'sub-admin')">
+                <i class="fa fa-shield"></i> Admin
+                <i class="fa fa-chevron-right sb-arrow"></i>
+            </span>
+            <ul class="sb-sub {% if request.endpoint and request.endpoint.startswith('admin.') %}expanded{% endif %}" id="sub-admin">
+                {% if current_user.can_access_page('overview') %}<li><a href="{{ url_for('admin.index') }}" class="sb-link {% if request.endpoint == 'admin.index' %}active{% endif %}"><i class="fa fa-dashboard"></i> Overview</a></li>{% endif %}
+                {% if current_user.can_access_page('users') %}<li><a href="{{ url_for('admin.users') }}" class="sb-link {% if request.endpoint == 'admin.users' %}active{% endif %}"><i class="fa fa-users"></i> Users</a></li>{% endif %}
+                {% if current_user.can_access_page('create_agent') %}<li><a href="{{ url_for('agent_admin.create_agent') }}" class="sb-link {% if request.endpoint == 'agent_admin.create_agent' %}active{% endif %}"><i class="fa fa-user-plus"></i> Create Agent</a></li>{% endif %}
+                {% if current_user.can_access_page('create_test_panel') %}<li><a href="{{ url_for('test_panel.create_test_panel') }}" class="sb-link {% if request.endpoint == 'test_panel.create_test_panel' %}active{% endif %}"><i class="fa fa-flask"></i> Create Test Panel</a></li>{% endif %}
+                {% if current_user.can_access_page('ranges') %}<li><a href="{{ url_for('admin.sms_ranges') }}" class="sb-link {% if request.endpoint == 'admin.sms_ranges' %}active{% endif %}"><i class="fa fa-flag"></i> Ranges</a></li>{% endif %}
+                {% if current_user.can_access_page('numbers') %}<li><a href="{{ url_for('admin.sms_numbers') }}" class="sb-link {% if request.endpoint == 'admin.sms_numbers' %}active{% endif %}"><i class="fa fa-phone"></i> All Numbers</a></li>{% endif %}
+                {% if current_user.can_access_page('agent_limits') %}<li><a href="{{ url_for('admin.agent_limits') }}" class="sb-link {% if request.endpoint == 'admin.agent_limits' %}active{% endif %}"><i class="fa fa-sliders"></i> Range Limits</a></li>{% endif %}
+                {% if current_user.can_access_page('add_to_agent') %}<li><a href="{{ url_for('admin.add_numbers_to_agent') }}" class="sb-link {% if request.endpoint == 'admin.add_numbers_to_agent' %}active{% endif %}"><i class="fa fa-plus-circle"></i> Add to Agent</a></li>{% endif %}
+                {% if current_user.can_access_page('agent_otp_stats') %}<li><a href="{{ url_for('admin.agent_otp_stats') }}" class="sb-link {% if request.endpoint == 'admin.agent_otp_stats' %}active{% endif %}"><i class="fa fa-bar-chart"></i> Agent OTP Stats</a></li>{% endif %}
+                {% if current_user.can_access_page('cdr') %}<li><a href="{{ url_for('admin.sms_cdr') }}" class="sb-link {% if request.endpoint == 'admin.sms_cdr' %}active{% endif %}"><i class="fa fa-file-text"></i> CDR</a></li>{% endif %}
+                {% if current_user.can_access_page('logs') %}<li><a href="{{ url_for('admin.activity_logs') }}" class="sb-link {% if request.endpoint == 'admin.activity_logs' %}active{% endif %}"><i class="fa fa-history"></i> Logs</a></li>{% endif %}
+                {% if current_user.can_access_page('news') %}<li><a href="{{ url_for('admin.news') }}" class="sb-link {% if request.endpoint == 'admin.news' %}active{% endif %}"><i class="fa fa-newspaper-o"></i> News</a></li>{% endif %}
+                {% if current_user.can_access_page('sms_monitor') %}<li><a href="{{ url_for('monitor.index') }}" class="sb-link {% if request.endpoint == 'monitor.index' %}active{% endif %}"><i class="fa fa-rss"></i> SMS Monitor</a></li>{% endif %}
+                {% if current_user.can_access_page('providers') %}<li><a href="{{ url_for('provider.providers') }}" class="sb-link {% if request.endpoint == 'provider.providers' %}active{% endif %}"><i class="fa fa-plug"></i> Providers</a></li>{% endif %}
+                {% if current_user.can_access_page('system_logs') %}<li><a href="{{ url_for('admin.system_logs') }}" class="sb-link {% if request.endpoint == 'admin.system_logs' %}active{% endif %}"><i class="fa fa-terminal"></i> System Logs</a></li>{% endif %}
+                {% if current_user.can_access_page('otp_logs') %}<li><a href="{{ url_for('provider.otp_logs') }}" class="sb-link {% if request.endpoint == 'provider.otp_logs' %}active{% endif %}"><i class="fa fa-key"></i> OTP Logs</a></li>{% endif %}
+                {% if current_user.can_access_page('bank_accounts') %}<li><a href="{{ url_for('billing.admin_bank_accounts') }}" class="sb-link {% if request.endpoint == 'billing.admin_bank_accounts' %}active{% endif %}"><i class="fa fa-university"></i> Bank Accounts</a></li>{% endif %}
+                {% if current_user.can_access_page('payment_requests') %}<li><a href="{{ url_for('billing.admin_payment_requests') }}" class="sb-link {% if request.endpoint == 'billing.admin_payment_requests' %}active{% endif %}"><i class="fa fa-money"></i> Payment Requests</a></li>{% endif %}
+                {% if current_user.can_access_page('credit_notes') %}<li><a href="{{ url_for('billing.admin_credit_notes') }}" class="sb-link {% if request.endpoint == 'billing.admin_credit_notes' %}active{% endif %}"><i class="fa fa-file-text"></i> Credit Notes</a></li>{% endif %}
+                {% if current_user.can_access_page('agent_balances') %}<li><a href="{{ url_for('billing.admin_agent_balances') }}" class="sb-link {% if request.endpoint == 'billing.admin_agent_balances' %}active{% endif %}"><i class="fa fa-wallet"></i> Agent Balances</a></li>{% endif %}
+                {% if current_user.can_access_page('panel_logo') %}<li><a href="{{ url_for('panel_settings.logo_settings') }}" class="sb-link {% if request.endpoint == 'panel_settings.logo_settings' %}active{% endif %}"><i class="fa fa-image"></i> Panel Logo</a></li>{% endif %}
+            </ul>
+        </li>
+        {% endif %}
+
+        {% if (current_user.role and current_user.role.name == 'developer') or (current_user.is_admin() and current_user.can_access_page('developer_tools')) %}
+        <div class="sb-divider"></div>
+        <div class="sb-label">Developer</div>
+        <li>
+            <span class="sb-link {% if request.endpoint and request.endpoint.startswith('dev.') %}open{% endif %}"
+                  onclick="toggleAccordion(this,'sub-dev')">
+                <i class="fa fa-code"></i> Dev Tools
+                <i class="fa fa-chevron-right sb-arrow"></i>
+            </span>
+            <ul class="sb-sub {% if request.endpoint and request.endpoint.startswith('dev.') %}expanded{% endif %}" id="sub-dev">
+                <li><a href="{{ url_for('dev.index') }}" class="sb-link"><i class="fa fa-th"></i> All Assets</a></li>
+                <li><a href="{{ url_for('dev.pages_list') }}" class="sb-link"><i class="fa fa-file-code-o"></i> HTML Pages</a></li>
+            </ul>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="page-wrap" id="pageWrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-bar">
+        {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+            <i class="fa {% if cat == 'success' %}fa-check-circle{% elif cat == 'danger' %}fa-times-circle{% else %}fa-info-circle{% endif %}"></i>
+            {{ msg }}
+            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sbOverlay').classList.toggle('open');
+}
+function toggleUserMenu(e) {
+    e.stopPropagation();
+    document.getElementById('userDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+    var wrap = document.querySelector('.topbar-avatar-wrap');
+    var dd = document.getElementById('userDropdown');
+    if (wrap && dd && !wrap.contains(e.target)) dd.classList.remove('open');
+});
+function toggleAccordion(trigger, subId) {
+    var sub = document.getElementById(subId);
+    if (!sub) return;
+    var isOpen = sub.classList.contains('expanded');
+    document.querySelectorAll('.sb-sub.expanded').forEach(function(el) {
+        if (el !== sub) {
+            el.classList.remove('expanded');
+            var t = el.previousElementSibling;
+            if (t) t.classList.remove('open');
+        }
+    });
+    sub.classList.toggle('expanded', !isOpen);
+    trigger.classList.toggle('open', !isOpen);
+}
+setTimeout(function() {
+    document.querySelectorAll('.flash-bar .alert').forEach(function(el) {
+        el.style.transition = 'opacity .5s';
+        el.style.opacity = '0';
+        setTimeout(function() { el.remove(); }, 500);
+    });
+}, 6000);
+
+{% if current_user.is_authenticated %}
+(function() {
+    var INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
+    var logoutTimer;
+    function doLogout() { window.location.href = "{{ url_for('auth.logout') }}"; }
+    function resetTimer() {
+        clearTimeout(logoutTimer);
+        logoutTimer = setTimeout(doLogout, INACTIVITY_LIMIT_MS);
+    }
+    ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'].forEach(function(evt) {
+        document.addEventListener(evt, resetTimer, { passive: true });
+    });
+    resetTimer();
+})();
+{% endif %}
+</script>
+</body>
+</html>
