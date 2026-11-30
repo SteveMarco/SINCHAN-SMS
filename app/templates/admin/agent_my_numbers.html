@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}My SMS Numbers{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+<style>
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select{background:var(--hover);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:5px 8px;}
+.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_length,.dataTables_wrapper .dataTables_filter{color:var(--txt) !important;}
+.dataTables_wrapper .dataTables_length{float:right;font-size:12px;}
+.dataTables_wrapper .dataTables_length .lengthLabel{color:var(--muted);margin-left:4px;}
+.dataTables_wrapper .dataTables_filter{clear:both;width:100%;text-align:left;}
+.dataTables_wrapper .dataTables_filter label{display:block;width:100%;}
+.dataTables_wrapper .dataTables_filter input{width:100%;box-sizing:border-box;background:var(--hover) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="%23888" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>') no-repeat 10px center;padding-left:32px;}
+.dataTables_wrapper .dataTables_paginate .paginate_button{color:var(--txt) !important;border:1px solid var(--border) !important;background:var(--hover) !important;border-radius:6px;margin:0 2px;}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current{background:var(--accent) !important;color:#000 !important;border-color:var(--accent) !important;}
+.dt-buttons{margin-bottom:10px;}
+.dt-button{background:var(--hover) !important;color:var(--txt) !important;border:1px solid var(--border) !important;border-radius:6px !important;padding:6px 14px !important;font-size:12px !important;margin-right:6px;}
+table.dataTable thead th{color:var(--muted) !important;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:14px;">
+    <p style="color:var(--muted); font-size:13px; margin:0 0 4px;">
+        Here you can see numbers assigned to your account. You can update, transfer, or assign numbers to your clients.
+    </p>
+    <p style="color:var(--muted); font-size:12px; margin:0;">
+        Abbreviations: SD - SMS Daily, SW - SMS Weekly
+    </p>
+</div>
+
+<!-- Widget header — matches Flex's "MY SMS NUMBERS" panel exactly -->
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px 10px 0 0; padding:14px 16px;">
+    <form method="GET" action="{{ url_for('admin.agent_my_numbers') }}" id="filterForm">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <h5 style="margin:0; font-weight:700; color:var(--txt); white-space:nowrap;">MY SMS NUMBERS</h5>
+            <select name="frange" onchange="document.getElementById('filterForm').submit()"
+                style="flex:1; min-width:150px; max-width:260px; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+                <option value="">Select Range</option>
+                {% for r in ranges %}
+                <option value="{{ r.id }}" {% if request.args.get('frange') == r.id|string %}selected{% endif %}>{{ r.name if r.name else '+' + r.prefix + ' — ' + r.country }}{% if r.operator %} ({{ r.operator }}){% endif %}</option>
+                {% endfor %}
+            </select>
+            <div style="margin-left:auto; display:flex; gap:6px;">
+                <button type="button" onclick="assignAllSelected()" title="Assign All Selected"
+                    style="background:#3fb8d4; color:#fff; border:none; border-radius:4px; width:34px; height:34px; cursor:pointer; font-size:14px;">
+                    <i class="fa fa-check"></i>
+                </button>
+                <button type="button" onclick="unassignAllSelected()" title="Un-Assign All Selected"
+                    style="background:var(--danger); color:#fff; border:none; border-radius:4px; width:34px; height:34px; cursor:pointer; font-size:14px;">
+                    <i class="fa fa-share"></i>
+                </button>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select name="fclient" onchange="document.getElementById('filterForm').submit()"
+                style="flex:1; min-width:150px; max-width:260px; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+                <option value="">Select Client</option>
+                <option value="none" {% if request.args.get('fclient') == 'none' %}selected{% endif %}>Unassigned</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}" {% if request.args.get('fclient') == c.id|string %}selected{% endif %}>{{ c.username }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="search" value="{{ request.args.get('search', '') }}" placeholder="Number..."
+                style="flex:1; min-width:120px; max-width:180px; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+            <input type="hidden" name="per_page" value="{{ per_page }}">
+            <button type="submit" style="background:var(--danger); color:#fff; border:none; border-radius:6px; padding:8px 22px; font-size:13px; font-weight:700; cursor:pointer;">
+                Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Stats + secondary actions -->
+<div style="background:var(--card); border-left:1px solid var(--border); border-right:1px solid var(--border); padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+    <span style="font-size:12px; color:var(--muted);">Total: <strong style="color:var(--accent);">{{ total_numbers }}</strong></span>
+    <span style="font-size:12px; color:var(--muted);">Assigned: <strong style="color:var(--success);">{{ assigned_count }}</strong></span>
+    <span style="font-size:12px; color:var(--muted);">Free: <strong style="color:var(--warn);">{{ free_count }}</strong></span>
+    <div style="flex:1;"></div>
+    <span style="font-size:13px; color:var(--muted);">Selected: <strong id="selectedCount" style="color:var(--accent);">0</strong></span>
+    <button type="button" onclick="openAssignModal()" style="background:var(--success); color:#000; border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+        <i class="fa fa-user-plus"></i> Assign to Client
+    </button>
+    <button type="button" onclick="submitAction('{{ url_for('admin.agent_return_numbers') }}')" style="background:#555; color:#fff; border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+        <i class="fa fa-undo"></i> Return
+    </button>
+    <a href="{{ url_for('admin.agent_download_numbers', frange=request.args.get('frange',''), fclient=request.args.get('fclient',''), search=request.args.get('search',''), per_page=per_page) }}" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:700; text-decoration:none;">
+        <i class="fa fa-download"></i> CSV
+    </a>
+</div>
+
+<!-- Action Form -->
+<form method="POST" id="mainForm">
+    <input type="hidden" name="client_id" id="hiddenClientId">
+    <input type="hidden" name="client_payout" id="hiddenPayout">
+
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:0 0 10px 10px; overflow:hidden;">
+
+
+        <div style="overflow-x:auto;">
+            <table id="numbersTable" style="width:100%; border-collapse:collapse; font-size:13px;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--border);">
+                        <th style="padding:10px 16px; width:40px;">
+                            <input type="checkbox" id="selectAll" onchange="toggleAll(this)" style="cursor:pointer; width:15px; height:15px;">
+                        </th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Range</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Prefix</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Number</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">My Payout</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Client</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Payout</th>
+                        <th style="padding:10px 16px; text-align:left; color:var(--muted); font-weight:600;">Limits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for num in numbers.items %}
+                    <tr style="border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
+                        <td style="padding:10px 16px;">
+                            <input type="checkbox" name="number_ids" value="{{ num.id }}" class="numCheck" onchange="updateCount()" style="cursor:pointer; width:15px; height:15px;">
+                        </td>
+                        <td style="padding:10px 16px; color:var(--muted);">
+                            {% if num.sms_range %}{{ num.sms_range.name if num.sms_range.name else '+' + num.sms_range.prefix + ' — ' + num.sms_range.country }}{% if num.sms_range.operator %} ({{ num.sms_range.operator }}){% endif %}{% else %}N/A{% endif %}
+                        </td>
+                        <td style="padding:10px 16px; font-family:monospace; color:var(--muted);">{{ '+' + num.sms_range.prefix if num.sms_range else '—' }}</td>
+                        <td style="padding:10px 16px;"><strong style="color:var(--accent); font-family:monospace;">{{ num.number }}</strong></td>
+                        <td style="padding:10px 16px; color:#2e7d32;">${{ '%.4f'|format(num.agent_payout or 0) }}</td>
+                        <td style="padding:10px 16px;">
+                            {% if num.client %}<span style="color:var(--success);">{{ num.client.username }}</span>
+                            {% else %}<span style="color:var(--muted);">—</span>{% endif %}
+                        </td>
+                        <td style="padding:10px 16px;">
+                            {% if num.client_payout > 0 %}<span style="color:var(--warn);">${{ '%.4f'|format(num.client_payout) }}</span>
+                            {% else %}<span style="color:var(--muted);">—</span>{% endif %}
+                        </td>
+                        <td style="padding:10px 16px; color:var(--muted); font-size:12px;">{{ num.daily_limit or 0 }}/day</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+
+<!-- Assign Modal -->
+<div id="assignModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; width:100%; max-width:420px; margin:16px;">
+        <h5 style="margin:0 0 20px; color:var(--accent);"><i class="fa fa-user-plus"></i> Assign to Client</h5>
+        <div style="margin-bottom:14px;">
+            <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">SELECT CLIENT</label>
+            <select id="modalClientId" style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+                <option value="">-- Select Client --</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}">{{ c.username }}{% if c.name %} ({{ c.name }}){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">OTP PRICE (USD per OTP)</label>
+            <input type="number" id="modalPayout" step="0.0001" min="0" value="0.0100"
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button type="button" onclick="confirmAssign()" style="flex:1; background:var(--success); color:#000; border:none; border-radius:6px; padding:10px; font-size:13px; font-weight:700; cursor:pointer;">
+                <i class="fa fa-check"></i> Confirm
+            </button>
+            <button type="button" onclick="closeModal()" style="flex:1; background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:10px; font-size:13px; cursor:pointer;">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.colVis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+<script>
+$(function () {
+    $('#numbersTable').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
+        info: true,
+        lengthMenu: [[25, 50, 100, -1], [25, 50, 100, "All"]],
+        order: [],
+        columnDefs: [{ orderable: false, targets: [0] }],
+        language: {
+            emptyTable: "No numbers found.",
+            zeroRecords: "No matching numbers found.",
+            lengthMenu: "_MENU_ <span class='lengthLabel'>Show Records:</span>",
+            search: "",
+            searchPlaceholder: "Search..."
+        },
+        dom: 'lfBrtip',
+        buttons: [
+            { extend: 'copy', exportOptions: { columns: ':not(:eq(0))' } },
+            { extend: 'csv', exportOptions: { columns: ':not(:eq(0))' } },
+            { extend: 'excel', exportOptions: { columns: ':not(:eq(0))' } },
+            { extend: 'pdf', exportOptions: { columns: ':not(:eq(0))' } },
+            { extend: 'print', exportOptions: { columns: ':not(:eq(0))' } },
+            { extend: 'colvis', text: 'Show/Hide Columns' }
+        ]
+    });
+});
+</script>
+<script>
+function toggleAll(cb) {
+    document.querySelectorAll('.numCheck').forEach(function(el) { el.checked = cb.checked; });
+    updateCount();
+}
+function updateCount() {
+    var count = document.querySelectorAll('.numCheck:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+    var all = document.querySelectorAll('.numCheck').length;
+    document.getElementById('selectAll').indeterminate = count > 0 && count < all;
+    document.getElementById('selectAll').checked = count === all && all > 0;
+}
+function getSelectedIds() {
+    var ids = [];
+    document.querySelectorAll('.numCheck:checked').forEach(function(el) { ids.push(el.value); });
+    return ids;
+}
+function submitAction(url) {
+    var ids = getSelectedIds();
+    if (ids.length === 0) { alert('Please select at least one number!'); return; }
+    if (!confirm('Are you sure? (' + ids.length + ' numbers)')) return;
+    var form = document.getElementById('mainForm');
+    form.action = url;
+    form.submit();
+}
+function openAssignModal() {
+    var ids = getSelectedIds();
+    if (ids.length === 0) { alert('Please select at least one number!'); return; }
+    document.getElementById('assignModal').style.display = 'flex';
+}
+function assignAllSelected() {
+    openAssignModal();
+}
+function unassignAllSelected() {
+    submitAction('{{ url_for('admin.agent_bulk_unassign') }}');
+}
+function closeModal() {
+    document.getElementById('assignModal').style.display = 'none';
+}
+function confirmAssign() {
+    var clientId = document.getElementById('modalClientId').value;
+    var payout = document.getElementById('modalPayout').value;
+    if (!clientId) { alert('Please select a client!'); return; }
+    document.getElementById('hiddenClientId').value = clientId;
+    document.getElementById('hiddenPayout').value = payout;
+    var form = document.getElementById('mainForm');
+    form.action = '{{ url_for("admin.agent_bulk_assign") }}';
+    form.submit();
+}
+document.getElementById('assignModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+</script>
+{% endblock %}
+{% endblock %}

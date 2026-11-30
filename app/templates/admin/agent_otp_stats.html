@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Agent OTP Stats — Admin{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-bar-chart"></i> Agent OTP Stats</h4>
+    <p style="color:var(--muted); font-size:13px; margin-top:6px;">OTP counts received per agent — daily, weekly, monthly, and total. (Total agents: {{ total_agents }})</p>
+</div>
+
+<form method="GET" style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">SEARCH AGENT</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Username..."
+            style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:8px 12px; font-size:13px;">
+    </div>
+    <div>
+        <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">SHOW</label>
+        <select name="per_page"
+            style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:8px 10px; font-size:13px;">
+            <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+            <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+            <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+            <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            <option value="500" {% if per_page == 500 %}selected{% endif %}>All (500)</option>
+        </select>
+    </div>
+    <button type="submit"
+        style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:9px 20px; font-size:13px; font-weight:600; cursor:pointer; align-self:flex-end;">
+        <i class="fa fa-search"></i> Filter
+    </button>
+</form>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Agent</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Today</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">This Week</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">This Month</th>
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if stats %}
+                {% for s in stats %}
+                <tr style="border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
+                    <td style="padding:12px 16px;">
+                        <strong style="color:var(--accent);">{{ s.agent.username }}</strong>
+                        {% if s.agent.name %}<br><span style="color:var(--muted); font-size:11px;">{{ s.agent.name }}</span>{% endif %}
+                    </td>
+                    <td style="padding:12px 16px;">
+                        <span style="color:var(--accent); font-weight:700;">{{ s.today }}</span>
+                    </td>
+                    <td style="padding:12px 16px;">
+                        <span style="color:var(--success); font-weight:700;">{{ s.week }}</span>
+                    </td>
+                    <td style="padding:12px 16px;">
+                        <span style="color:var(--warn); font-weight:700;">{{ s.month }}</span>
+                    </td>
+                    <td style="padding:12px 16px;">
+                        <span style="background:rgba(30,136,229,.1); color:var(--accent); padding:3px 12px; border-radius:20px; font-size:13px; font-weight:800;">{{ s.total }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding:40px; text-align:center; color:var(--muted);">No agents found.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:16px;">
+    {% if page > 1 %}
+    <a href="{{ url_for('admin.agent_otp_stats', page=page-1, per_page=per_page, search=search) }}"
+       style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:8px 16px; text-decoration:none; font-size:13px;">&laquo; Prev</a>
+    {% endif %}
+    <span style="color:var(--muted); font-size:13px;">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+    <a href="{{ url_for('admin.agent_otp_stats', page=page+1, per_page=per_page, search=search) }}"
+       style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:8px 16px; text-decoration:none; font-size:13px;">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

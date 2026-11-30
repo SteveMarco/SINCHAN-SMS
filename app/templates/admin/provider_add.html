@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Add Provider — Admin{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-plug"></i> Add Provider</h4>
+</div>
+
+{% if builtin_panels %}
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px;">
+    <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Quick Fill from Built-in Panel</label>
+    <select onchange="if(this.value) window.location.href='{{ url_for('provider.add_provider') }}?builtin='+this.value"
+        style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        <option value="">-- Select a built-in panel type --</option>
+        {% for key, data in builtin_panels.items() %}
+        <option value="{{ key }}" {% if key == builtin_name %}selected{% endif %}>{{ data.label if data.label else key }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endif %}
+
+<form method="POST" style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px;">
+    <div class="row">
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Provider Name *</label>
+            <input type="text" name="name" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Panel URL *</label>
+            <input type="text" name="url" value="{{ builtin_data.url if builtin_data else '' }}" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Panel Type *</label>
+            <input type="text" name="ptype" value="{{ builtin_data.ptype if builtin_data else '' }}" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Username *</label>
+            <input type="text" name="username" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Password *</label>
+            <input type="password" name="password" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+        <div class="col-md-6" style="margin-bottom:16px;">
+            <label style="color:var(--muted);font-size:13px;display:block;margin-bottom:6px;">Fetch Interval (seconds) *</label>
+            <input type="number" name="fetch_interval" value="10" min="1" max="300" required
+                style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:8px 12px;font-size:14px;">
+        </div>
+    </div>
+    <button type="submit" style="background:var(--accent);color:#000;border:none;border-radius:6px;padding:10px 24px;font-weight:600;cursor:pointer;">
+        <i class="fa fa-plus"></i> Add Provider
+    </button>
+    <a href="{{ url_for('provider.providers') }}" style="background:var(--hover);color:var(--txt);border:1px solid var(--border);border-radius:6px;padding:10px 24px;font-weight:600;text-decoration:none;margin-left:8px;">
+        Cancel
+    </a>
+</form>
+{% endblock %}

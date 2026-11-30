@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}System Logs — Admin{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-terminal"></i> System Logs</h4>
+    <div style="color:var(--muted); font-size:12px; margin-top:4px;">
+        Live terminal output of the <code>{{ service_name }}</code> service
+    </div>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:16px;">
+    <form method="GET" id="logsForm" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <label style="color:var(--muted); font-size:13px;">Lines:</label>
+        <select name="lines" onchange="document.getElementById('logsForm').submit()"
+            style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 12px; font-size:13px;">
+            {% for n in [20, 50, 100, 200, 500] %}
+            <option value="{{ n }}" {% if lines == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+        </select>
+
+        <label style="color:var(--muted); font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()"> Auto-refresh
+        </label>
+
+        <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer;">
+            <i class="fa fa-refresh"></i> Refresh
+        </button>
+    </form>
+</div>
+
+{% if error %}
+<div style="background:#3a1d1d; border:1px solid #7a3030; color:#ff9c9c; border-radius:10px; padding:14px 16px; margin-bottom:16px; font-size:13px;">
+    <b>⚠️ লগ পড়া যায়নি:</b> {{ error }}
+    <div style="margin-top:8px; color:#e0b3b3;">
+        সার্ভারে এই কমান্ড রান করে permission ঠিক করুন, তারপর সার্ভিস restart দিন:<br>
+        <code style="display:block; margin-top:6px; background:#00000030; padding:8px; border-radius:6px;">sudo usermod -aG systemd-journal $USER</code>
+    </div>
+</div>
+{% endif %}
+
+<div style="background:#0d1117; border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+    <pre style="margin:0; color:#c9d1d9; font-family:'Consolas','Monaco',monospace; font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-all;">{{ log_text if log_text else 'কোনো লগ লাইন নেই।' }}</pre>
+</div>
+
+<script>
+let autoRefreshTimer = null;
+function toggleAutoRefresh() {
+    const checked = document.getElementById('autoRefresh').checked;
+    if (checked) {
+        autoRefreshTimer = setInterval(() => window.location.reload(), 5000);
+    } else if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+    }
+}
+</script>
+{% endblock %}

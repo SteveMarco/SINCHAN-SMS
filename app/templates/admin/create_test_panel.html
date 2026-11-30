@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Create Test Panel — POWER SMS{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-flask"></i> Create Test Panel</h4>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+    <!-- Create form -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:24px;">
+        <h6 style="font-size:13px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:16px;">
+            <i class="fa fa-plus-circle"></i> New Test Panel
+        </h6>
+
+        <form method="POST" action="{{ url_for('test_panel.create_test_panel') }}">
+            <div style="margin-bottom:14px;">
+                <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">Username *</label>
+                <input type="text" name="username" required placeholder="e.g. test123"
+                    style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">Password *</label>
+                <input type="text" name="password" required placeholder="e.g. test123"
+                    style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">Display Name (optional)</label>
+                <input type="text" name="name" placeholder="e.g. Test Panel 2"
+                    style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+            </div>
+
+            <div style="font-size:12px; color:var(--muted); margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                <i class="fa fa-lock" style="color:var(--warn);"></i>
+                This account will automatically be locked — nobody who logs in can change its username, password, or profile.
+            </div>
+
+            <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer;">
+                <i class="fa fa-save"></i> Create Test Panel
+            </button>
+        </form>
+    </div>
+
+    <!-- Existing test panels -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:24px;">
+        <h6 style="font-size:13px; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:16px;">
+            <i class="fa fa-list"></i> Existing Test Panels
+        </h6>
+
+        {% if existing %}
+        {% for u in existing %}
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                    <strong style="color:var(--txt); font-size:13px;">{{ u.username }}</strong>
+                    <div style="font-size:11px; color:var(--muted);">
+                        {{ u.name or '' }} · <span style="color:var(--accent);">{{ number_counts.get(u.id, 0) }} numbers</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" onclick="document.getElementById('nums-{{ u.id }}').style.display = (document.getElementById('nums-{{ u.id }}').style.display === 'none') ? 'block' : 'none';"
+                        style="background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;">
+                        <i class="fa fa-list"></i> Numbers
+                    </button>
+                    <button type="button" onclick="document.getElementById('addnum-{{ u.id }}').style.display = (document.getElementById('addnum-{{ u.id }}').style.display === 'none') ? 'flex' : 'none';"
+                        style="background:none; border:1px solid var(--accent); color:var(--accent); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;">
+                        <i class="fa fa-plus"></i> Add Numbers
+                    </button>
+                    <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                          onsubmit="return confirm('Delete test panel {{ u.username }}? This cannot be undone.')">
+                        <button type="submit" style="background:none; border:1px solid var(--danger); color:var(--danger); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;">
+                            <i class="fa fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Numbers list -->
+            <div id="nums-{{ u.id }}" style="display:none; margin-top:10px; background:var(--hover); border-radius:6px; padding:10px; max-height:220px; overflow-y:auto;">
+                {% set nums = panel_numbers.get(u.id, []) %}
+                {% if nums %}
+                <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                    <form method="POST" action="{{ url_for('test_panel.remove_all_numbers_from_test_panel', user_id=u.id) }}"
+                          onsubmit="return confirm('Remove all {{ nums|length }} numbers from {{ u.username }}?')">
+                        <button type="submit" style="background:none; border:1px solid var(--danger); color:var(--danger); border-radius:6px; padding:4px 10px; font-size:11px; cursor:pointer;">
+                            <i class="fa fa-trash"></i> Remove All
+                        </button>
+                    </form>
+                </div>
+                {% for n in nums %}
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px;">
+                    <span style="color:var(--txt);">{{ n.number }}</span>
+                    <form method="POST" action="{{ url_for('test_panel.remove_number_from_test_panel', user_id=u.id, number_id=n.id) }}">
+                        <button type="submit" title="Remove this number"
+                            style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:14px;">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="color:var(--muted); font-size:12px;">No numbers assigned yet.</div>
+                {% endif %}
+            </div>
+            <div id="addnum-{{ u.id }}" style="display:none; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;">
+                <form method="POST" action="{{ url_for('test_panel.add_numbers_to_test_panel', user_id=u.id) }}"
+                      style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; width:100%;">
+                    <select name="range_id" required
+                        style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 10px; font-size:12px;">
+                        <option value="">Select Range</option>
+                        {% for r in ranges %}
+                        <option value="{{ r.id }}">{{ r.name or r.prefix }} ({{ r.country }})</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="count" min="1" value="10" required placeholder="Count"
+                        style="width:80px; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:7px 10px; font-size:12px;">
+                    <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:7px 16px; font-size:12px; font-weight:700; cursor:pointer;">
+                        <i class="fa fa-save"></i> Assign
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="color:var(--muted); font-size:13px;">No test panels created yet.</div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

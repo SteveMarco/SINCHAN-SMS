@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if news %}Edit News{% else %}Add News{% endif %}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);">
+        <i class="fa fa-newspaper"></i> {% if news %}Edit News{% else %}Add News{% endif %}
+    </h4>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:24px; max-width:640px;">
+    <form method="POST">
+        <div style="margin-bottom:14px;">
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">HEADLINE</label>
+            <input type="text" name="headline" required value="{{ news.headline if news else '' }}"
+                placeholder="News headline..."
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px;">CONTENT</label>
+            <textarea name="content" rows="6" placeholder="News content..."
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px; box-sizing:border-box; resize:vertical;">{{ news.content if news else '' }}</textarea>
+        </div>
+
+        {% if news %}
+        <div style="margin-bottom:18px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="is_active" name="is_active" {% if news.is_active %}checked{% endif %}
+                style="width:16px; height:16px;">
+            <label for="is_active" style="font-size:13px; color:var(--txt);">Active (visible to users)</label>
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:10px;">
+            <button type="submit"
+                style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:10px 22px; font-size:14px; font-weight:600; cursor:pointer;">
+                <i class="fa fa-check"></i> {% if news %}Save Changes{% else %}Publish News{% endif %}
+            </button>
+            <a href="{{ url_for('admin.news') }}"
+                style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:10px 22px; font-size:14px; text-decoration:none; display:inline-flex; align-items:center;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

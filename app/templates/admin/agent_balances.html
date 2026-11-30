@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Agent Balances{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-wallet"></i> Agent Balances</h4>
+    <p style="color:var(--muted); font-size:13px; margin:6px 0 0 0;">Live balance for every agent, calculated in real-time from OTP earnings and withdrawals.</p>
+</div>
+
+<div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+    <select onchange="changePerPage(this.value)"
+        style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:6px 10px; font-size:12px;">
+        {% for n in [10,25,50,100,500] %}
+        <option value="{{ n }}" {% if pagination.per_page == n %}selected{% endif %}>Show {{ n }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <th style="padding:12px 16px; text-align:left; color:var(--muted); font-weight:600;">Agent</th>
+                    <th style="padding:12px 16px; text-align:right; color:var(--muted); font-weight:600;">Total Earning</th>
+                    <th style="padding:12px 16px; text-align:right; color:var(--muted); font-weight:600;">Total Withdrawn</th>
+                    <th style="padding:12px 16px; text-align:right; color:var(--muted); font-weight:600;">Pending Locked</th>
+                    <th style="padding:12px 16px; text-align:right; color:var(--muted); font-weight:600;">Balance</th>
+                    <th style="padding:12px 16px; text-align:right; color:var(--muted); font-weight:600;">Available</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if rows %}
+                {% for row in rows %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:12px 16px; color:var(--accent); font-weight:600;">{{ row.agent.username }}</td>
+                    <td style="padding:12px 16px; text-align:right; color:var(--success);">{{ '%.4f'|format(row.total_earning) }}</td>
+                    <td style="padding:12px 16px; text-align:right; color:var(--danger);">{{ '%.4f'|format(row.total_withdrawn) }}</td>
+                    <td style="padding:12px 16px; text-align:right; color:var(--warn);">{{ '%.4f'|format(row.pending_locked) }}</td>
+                    <td style="padding:12px 16px; text-align:right; color:var(--txt); font-weight:700;">{{ '%.4f'|format(row.balance) }}</td>
+                    <td style="padding:12px 16px; text-align:right; color:var(--accent); font-weight:700;">{{ '%.4f'|format(row.available) }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6" style="padding:40px; text-align:center; color:var(--muted);">No agents found.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pages > 1 %}
+    <div style="padding:14px 16px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:13px; color:var(--muted);">Page {{ pagination.page }} of {{ pagination.pages }} — {{ pagination.total }} total</span>
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('billing.admin_agent_balances', page=pagination.prev_num, per_page=pagination.per_page) }}"
+               style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">‹ Prev</a>
+            {% endif %}
+            {% for p in range([1, pagination.page-2]|max, [pagination.pages+1, pagination.page+3]|min) %}
+            <a href="{{ url_for('billing.admin_agent_balances', page=p, per_page=pagination.per_page) }}"
+               style="background:{% if p == pagination.page %}var(--accent){% else %}var(--hover){% endif %}; color:{% if p == pagination.page %}#000{% else %}var(--txt){% endif %}; border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">{{ p }}</a>
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('billing.admin_agent_balances', page=pagination.next_num, per_page=pagination.per_page) }}"
+               style="background:var(--hover); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:5px 12px; text-decoration:none; font-size:13px;">Next ›</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function changePerPage(val) {
+    var url = new URL(window.location.href);
+    url.searchParams.set('per_page', val);
+    url.searchParams.set('page', 1);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

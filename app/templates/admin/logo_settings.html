@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Panel Logo — POWER SMS{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-image"></i> Panel Logo</h4>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:24px; max-width:520px;">
+
+    <div style="margin-bottom:20px; text-align:center; padding:20px; background:var(--hover); border-radius:8px; border:1px dashed var(--border);">
+        {% if settings and settings.logo_data %}
+            <img src="{{ url_for('panel_settings.logo_image') }}?v={{ settings.updated_at.timestamp() if settings.updated_at else 0 }}"
+                 alt="Current logo" style="max-height:80px; max-width:100%;">
+            <div style="margin-top:8px; font-size:12px; color:var(--muted);">Current logo: {{ settings.logo_filename }}</div>
+        {% else %}
+            <div style="color:var(--muted); font-size:13px;">No logo uploaded yet</div>
+        {% endif %}
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="form_type" value="logo">
+        <div style="margin-bottom:16px;">
+            <label style="font-size:11px; color:var(--muted); display:block; margin-bottom:6px; font-weight:600; letter-spacing:1px; text-transform:uppercase;">Choose Image *</label>
+            <input type="file" name="logo_file" accept="image/png,image/jpeg,image/webp,image/svg+xml" required
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:13px;">
+            <span style="font-size:11px; color:var(--muted); display:block; margin-top:6px;">PNG, JPG, WEBP, or SVG — max 2 MB. Best results: transparent background, roughly square or wide.</span>
+        </div>
+
+        <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:10px 24px; font-size:13px; font-weight:700; cursor:pointer;">
+            <i class="fa fa-upload"></i> Upload Logo
+        </button>
+    </form>
+</div>
+{% endblock %}

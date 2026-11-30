@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Backfill — {{ provider.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <h4 style="margin:0; color:var(--accent);"><i class="fa fa-history"></i> পূর্বের দিনের OTP আনুন</h4>
+    <div style="color:var(--muted); font-size:12px; margin-top:4px;">
+        Provider: <b>{{ provider.name }}</b> ({{ provider.ptype }})
+    </div>
+</div>
+
+<div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; max-width:420px;">
+    <div style="margin-bottom:14px;">
+        <label style="display:block; color:var(--muted); font-size:13px; margin-bottom:6px;">দ্রুত নির্বাচন</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            {% for n in [1, 3, 7, 15, 30] %}
+            <button type="button" onclick="setDays({{ n }})"
+                style="background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer;">
+                শেষ {{ n }} দিন
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    <form method="POST">
+        <div style="margin-bottom:14px;">
+            <label style="display:block; color:var(--muted); font-size:13px; margin-bottom:6px;">শুরুর তারিখ (From)</label>
+            <input type="date" name="date_from" id="date_from" required
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:14px;">
+        </div>
+        <div style="margin-bottom:18px;">
+            <label style="display:block; color:var(--muted); font-size:13px; margin-bottom:6px;">শেষ তারিখ (To)</label>
+            <input type="date" name="date_to" id="date_to" required
+                style="width:100%; background:var(--hover); border:1px solid var(--border); color:var(--txt); border-radius:6px; padding:9px 12px; font-size:14px;">
+        </div>
+        <button type="submit" style="background:var(--accent); color:#000; border:none; border-radius:6px; padding:10px 20px; font-size:14px; font-weight:700; cursor:pointer; width:100%;">
+            <i class="fa fa-download"></i> OTP আনো
+        </button>
+    </form>
+    <div style="color:var(--muted); font-size:12px; margin-top:14px;">
+        এই প্রোভাইডারে লগইন করে বাছাই করা তারিখের CDR/OTP ডেটা টেনে এনে Admin OTP Logs আর SMS Test Panel-এ সেভ করবে। ডুপ্লিকেট OTP আবার সেভ হবে না।
+    </div>
+    {% if provider.ptype in ('auto', 'universal') %}
+    <div style="color:#e0b358; font-size:12px; margin-top:8px; background:#3a2f1d; border:1px solid #7a5f30; border-radius:6px; padding:8px 10px;">
+        ⚠️ এটা Universal/Auto-Detect provider — এর নিজস্ব API সাধারণত শুধু বর্তমান/সাম্প্রতিক ডেটা রিটার্ন করে, তারিখ দিয়ে ফিল্টার করার উপায় প্রোভাইডারভেদে আলাদা। তাই এখানে তারিখ দিলেও এটা শুধু provider এখন যা দিচ্ছে সেটাই আনবে।
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function setDays(n) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - (n - 1));
+    document.getElementById('date_to').value = to.toISOString().slice(0, 10);
+    document.getElementById('date_from').value = from.toISOString().slice(0, 10);
+}
+</script>
+
+<div style="margin-top:16px;">
+    <a href="{{ url_for('provider.providers') }}" style="color:var(--muted); font-size:13px;">« Providers-এ ফিরে যান</a>
+</div>
+{% endblock %}
