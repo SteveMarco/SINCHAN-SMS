@@ -1,1 +1,1 @@
-# SINCHAN-SMS
+# Power-SMS-panel
